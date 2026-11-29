@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Киберщит 10-классника — Правовой и финансовый тренажер</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            background: var(--card);
+            max-width: 640px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        }
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 99px;
+            margin-bottom: 14px;
+        }
+        h1 { font-size: 26px; margin: 0 0 12px; line-height: 1.25; }
+        p { color: var(--muted); line-height: 1.5; margin: 0 0 24px; }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .progress-wrap { margin-bottom: 20px; }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .question-text { font-size: 19px; font-weight: 700; margin-bottom: 20px; line-height: 1.35; }
+        .options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .option {
+            text-align: left;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.15s;
+            line-height: 1.4;
+        }
+        .option:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+        .option.correct { background: var(--correct-bg); border-color: var(--correct-border); font-weight: 600; }
+        .option.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+        .explanation {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .hidden { display: none; }
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 auto 20px;
+        }
+        .center { text-align: center; }
+        .footer-note { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Стартовый экран -->
+    <div id="start-screen">
+        <div class="badge">Интерактивный тренажер • Обществознание, 10 класс</div>
+        <h1>Киберщит 10-классника: право и финансы</h1>
+        <p>Проверь на 15 реальных ситуациях из жизни, сможешь ли ты защитить свои деньги от мошенников, устроиться на работу по закону и отстоять права потребителя.</p>
+        <button class="btn" onclick="startQuiz()">Начать тестирование</button>
+        <div class="footer-note">Образовательный проект ученицы 10 класса</div>
+    </div>
+
+    <!-- Экран вопроса -->
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-wrap">
+            <div class="progress-info">
+                <span id="category-label">Блок 1: Финансы</span>
+                <span id="step-label">Вопрос 1 из 15</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="explanation" id="explanation-box"></div>
+        <button class="btn hidden" id="next-btn" onclick="nextQuestion()">Следующий вопрос →</button>
+    </div>
+
+    <!-- Финальный экран -->
+    <div id="result-screen" class="hidden center">
+        <div class="badge">Результат тестирования</div>
+        <div class="score-circle" id="score-text">0 / 15</div>
+        <h1 id="result-title">Отличный результат!</h1>
+        <p id="result-desc"></p>
+        <button class="btn" onclick="restartQuiz()">Пройти тренажер заново</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {
+        cat: "Блок 1: Финансовая безопасность",
+        q: "1. Тебе звонит «сотрудник Центробанка» и говорит, что на тебя прямо сейчас оформляют кредит. Чтобы его отменить, нужно продиктовать код из СМС. Твои действия?",
+        options: [
+            "Продиктую код, чтобы быстрее спасти деньги",
+            "Положу трубку и перезвоню в свой банк по номеру с обратной стороны карты",
+            "Попрошу прислать фото удостоверения сотрудника в мессенджер"
+        ],
+        correct: 1,
+        exp: "Верно! Банк России не работает с физическими лицами и никогда не запрашивает коды из СМС. Всегда прерывайте разговор и звоните по официальному номеру банка."
+    },
+    {
+        cat: "Блок 1: Финансовая безопасность",
+        q: "2. В Telegram предлагают легкий заработок: оформить на себя дебетовую карту и передать её «менеджеру» за 5000 рублей. Чем это грозит?",
+        options: [
+            "Ничем, это обычная работа курьером",
+            "Блокировкой счетов по 115-ФЗ и уголовной ответственностью за соучастие в мошенничестве (дропперство)",
+            "Максимум — попросят закрыть карту через месяц"
+        ],
+        correct: 1,
+        exp: "Верно! Передача своей карты третьим лицам делает тебя «дроппером». Через неё преступники выводят украденные деньги, а ответственность несет владелец карты."
+    },
+    {
+        cat: "Блок 1: Финансовая безопасность",
+        q: "3. Ты покупаешь кроссовки с рук. Продавец присылает ссылку «для безопасной оплаты доставки», где в адресе известного сайта есть лишняя буква. Что это?",
+        options: [
+            "Официальная партнерская ссылка",
+            "Фишинговый сайт для кражи данных твоей карты",
+            "Техническая ошибка в работе браузера"
+        ],
+        correct: 1,
+        exp: "Верно! Это классический фишинг: мошенники создают сайт-двойник, чтобы украсть реквизиты карты и код CVC при попытке оплаты."
+    },
+    {
+        cat: "Блок 1: Финансовая безопасность",
+        q: "4. Тебе пришло сообщение от друга в соцсети: «Привет, займи 3000 до завтра, вот номер карты». Что нужно сделать в первую очередь?",
+        options: [
+            "Сразу перевести, другу же нужна помощь",
+            "Позвонить другу по обычной телефонной связи или задать вопрос, ответ на который знает только он",
+            "Попросить прислать голосовое сообщение"
+        ],
+        correct: 1,
+        exp: "Верно! Аккаунты часто взламывают, а голосовые сообщения легко подделываются нейросетями. Проверить человека можно только личным звонком."
+    },
+    {
+        cat: "Блок 1: Финансовая безопасность",
+        q: "5. Что такое финансовая пирамида?",
+        options: [
+            "Легальный инвестиционный фонд с высокой доходностью",
+            "Схема, где доход старым участникам выплачивается за счет денег новых, а реального бизнеса нет",
+            "Государственная программа софинансирования"
+        ],
+        correct: 1,
+        exp: "Верно! Финансовые пирамиды запрещены законом (ст. 172.2 УК РФ), так как они неизбежно рушатся, оставляя большинство участников без денег."
+    },
+    {
+        cat: "Блок 2: Трудовое право",
+        q: "6. Тебе 16 или 17 лет, и ты устраиваешься на работу на лето. Какая максимальная продолжительность рабочей недели установлена для тебя законом?",
+        options: [
+            "40 часов, как для всех",
+            "Не более 35 часов в неделю",
+            "Не более 24 часов в неделю"
+        ],
+        correct: 1,
+        exp: "Верно! Согласно ст. 92 ТК РФ, для работников в возрасте от 16 до 18 лет устанавливается сокращенная рабочая неделя — не более 35 часов."
+    },
+    {
+        cat: "Блок 2: Трудовое право",
+        q: "7. Работодатель говорит: «Первый месяц стажировка без договора, посмотрим, как справишься, потом оформим». Законно ли это?",
+        options: [
+            "Да, это стандартный испытательный срок",
